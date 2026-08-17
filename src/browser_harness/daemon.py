@@ -62,6 +62,7 @@ _LINUX_PROFILES = (
     ".var/app/com.microsoft.Edge/config/microsoft-edge",
 )
 _WINDOWS_PROFILES = (  # relative to %LOCALAPPDATA%; SxS = Canary channel
+    "imput/Helium/User Data",
     "Helium/User Data",
     "Google/Chrome/User Data",
     "Google/Chrome SxS/User Data",

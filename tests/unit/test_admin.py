@@ -165,7 +165,20 @@ def test_chrome_running_detects_helium_on_linux(monkeypatch):
 def test_profile_dirs_include_helium_on_windows(monkeypatch):
     monkeypatch.setenv("LOCALAPPDATA", "C:/Users/test/AppData/Local")
 
-    assert daemon.profile_dirs("Windows")[0].as_posix().endswith("Helium/User Data")
+    assert daemon.profile_dirs("Windows")[0].as_posix().endswith("imput/Helium/User Data")
+
+
+def test_helium_binary_uses_the_standard_windows_install_path(monkeypatch, tmp_path):
+    local = tmp_path / "AppData" / "Local"
+    binary = local / "imput" / "Helium" / "Application" / "chrome.exe"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("")
+    monkeypatch.setenv("LOCALAPPDATA", str(local))
+    monkeypatch.delenv("HH_HELIUM_PATH", raising=False)
+    monkeypatch.delenv("HELIUM_PATH", raising=False)
+    monkeypatch.setattr("platform.system", lambda: "Windows")
+
+    assert admin._helium_binary() == binary
 
 
 def test_helium_is_the_default_launch_target():

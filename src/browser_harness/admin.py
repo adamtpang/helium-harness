@@ -1,5 +1,6 @@
 import json
 import os
+import platform
 import re
 import socket
 import subprocess
@@ -814,8 +815,13 @@ def _chrome_running():
     system = platform.system()
     try:
         if system == "Windows":
-            out = subprocess.check_output(["tasklist"], text=True, errors="replace", timeout=5)
-            names = ("chrome.exe", "msedge.exe", "helium.exe")
+            command = [
+                "powershell", "-NoProfile", "-Command",
+                "Get-Process -Name chrome,helium -ErrorAction SilentlyContinue | "
+                "Select-Object -ExpandProperty Path",
+            ]
+            out = subprocess.check_output(command, text=True, errors="replace", timeout=5)
+            return any("imput\\helium\\" in path.lower() for path in out.splitlines())
         else:
             out = subprocess.check_output(["ps", "-A", "-o", "comm="], text=True, errors="replace", timeout=5)
             names = ("Google Chrome", "chrome", "chromium", "Microsoft Edge", "msedge", "helium")
@@ -841,6 +847,19 @@ _DEFAULT_LAUNCH = (
     ("helium",),
     "helium",
 )
+
+
+def _helium_binary():
+    """Return Helium's executable path on Windows when it is locally discoverable."""
+    for key in ("HH_HELIUM_PATH", "HELIUM_PATH"):
+        raw = (os.environ.get(key) or "").strip()
+        if raw and Path(raw).expanduser().is_file():
+            return Path(raw).expanduser()
+    if platform.system() == "Windows":
+        candidate = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local") / "imput/Helium/Application/chrome.exe"
+        if candidate.is_file():
+            return candidate
+    return None
 
 
 def _browser_launch_spec(base):
@@ -871,7 +890,15 @@ def _launch_browser():
     import platform, shutil, subprocess
     from .daemon import PROFILES, remote_debugging_toggle_profiles
 
-    for key in ("HH_HELIUM_PATH", "HELIUM_PATH", "BH_CHROME_PATH", "CHROME_PATH"):
+    helium = _helium_binary()
+    if helium:
+        try:
+            subprocess.Popen([str(helium)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **ipc.spawn_kwargs())
+            return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    for key in ("BH_CHROME_PATH", "CHROME_PATH"):
         raw = (os.environ.get(key) or "").strip()
         if raw and Path(raw).expanduser().is_file():
             try:
@@ -916,6 +943,13 @@ def _open_chrome_inspect():
     """Open Helium's Chromium inspect page so the user can enable CDP access."""
     import platform, subprocess, webbrowser
     url = "chrome://inspect/#remote-debugging"
+    helium = _helium_binary()
+    if helium:
+        try:
+            subprocess.Popen([str(helium), url], **ipc.spawn_kwargs())
+            return True
+        except Exception:
+            pass
     if platform.system() == "Windows":
         try:
             subprocess.Popen(["cmd", "/c", "start", "", "helium", url], **ipc.spawn_kwargs())
