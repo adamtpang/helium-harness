@@ -3,14 +3,14 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "browser-harness"
+name = "helium-harness"
 version = "0.1.9"
-description = "The simplest, thinnest, and most powerful harness to control your real browser with your agent."
+description = "A CDP harness that connects agents to the Helium browser."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["agent", "automation", "browser", "cdp", "chrome", "scraping"]
+keywords = ["agent", "automation", "browser", "cdp", "helium", "scraping"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -29,12 +29,12 @@ dependencies = [
 ]
 
 [project.scripts]
-browser-harness = "browser_harness.run:main"
+helium-harness = "browser_harness.run:main"
 
 [project.urls]
-Homepage = "https://github.com/browser-use/browser-harness"
-Repository = "https://github.com/browser-use/browser-harness"
-Issues = "https://github.com/browser-use/browser-harness/issues"
+Homepage = "https://github.com/adamtpang/helium-harness"
+Repository = "https://github.com/adamtpang/helium-harness"
+Issues = "https://github.com/adamtpang/helium-harness/issues"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

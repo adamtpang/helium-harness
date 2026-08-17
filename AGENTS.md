@@ -1,4 +1,4 @@
-browser-harness is a thin layer that connects agents to browsers via an editable CDP harness.
+helium-harness is a thin layer that connects agents to Helium via an editable CDP harness.
 
 # Code priorities
 - Clarity
@@ -15,8 +15,8 @@ Core code lives in `src/browser_harness/`:
 
 `SKILL.md` tells agents how to use the harness and CLI.
 `install.md` tells agents how to install it, attach a browser, and troubleshoot.
-In this checkout, invoke the current source with `./browser-harness`; do not use
-a globally installed `browser-harness` binary.
+In this checkout, invoke the current source with `./helium-harness`; do not use
+a globally installed `helium-harness` binary.
 
 For recording or video tasks, follow `SKILL.md` and
 `interaction-skills/make-video.md`. A natural request to show, record, or demo

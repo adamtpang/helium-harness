@@ -288,7 +288,7 @@ def _doctor_probe_chrome_binary_for_snap():
     """
     import shutil
 
-    for key in ("BH_CHROME_PATH", "CHROME_PATH"):
+    for key in ("HH_HELIUM_PATH", "HELIUM_PATH", "BH_CHROME_PATH", "CHROME_PATH"):
         raw = (os.environ.get(key) or "").strip()
         if not raw:
             continue
@@ -826,6 +826,7 @@ def _chrome_running():
 
 _BROWSER_LAUNCH = (
     # (profile-dir fragment, macOS app name, POSIX commands, Windows `start` target)
+    ("helium", "Helium", ("helium",), "helium"),
     ("chrome canary", "Google Chrome Canary", ("google-chrome-canary",), "chrome"),
     ("chromium", "Chromium", ("chromium", "chromium-browser"), "chromium"),
     ("chrome", "Google Chrome", ("google-chrome-stable", "google-chrome"), "chrome"),
@@ -836,9 +837,9 @@ _BROWSER_LAUNCH = (
     ("comet", "Comet", (), None),
 )
 _DEFAULT_LAUNCH = (
-    "Google Chrome",
-    ("google-chrome-stable", "google-chrome", "chromium", "chromium-browser", "microsoft-edge"),
-    "chrome",
+    "Helium",
+    ("helium",),
+    "helium",
 )
 
 
@@ -870,7 +871,7 @@ def _launch_browser():
     import platform, shutil, subprocess
     from .daemon import PROFILES, remote_debugging_toggle_profiles
 
-    for key in ("BH_CHROME_PATH", "CHROME_PATH"):
+    for key in ("HH_HELIUM_PATH", "HELIUM_PATH", "BH_CHROME_PATH", "CHROME_PATH"):
         raw = (os.environ.get(key) or "").strip()
         if raw and Path(raw).expanduser().is_file():
             try:
@@ -912,15 +913,21 @@ def _launch_browser():
 
 
 def _open_chrome_inspect():
-    """Open chrome://inspect/#remote-debugging so the user can tick the checkbox."""
+    """Open Helium's Chromium inspect page so the user can enable CDP access."""
     import platform, subprocess, webbrowser
     url = "chrome://inspect/#remote-debugging"
+    if platform.system() == "Windows":
+        try:
+            subprocess.Popen(["cmd", "/c", "start", "", "helium", url], **ipc.spawn_kwargs())
+            return True
+        except Exception:
+            pass
     if platform.system() == "Darwin":
         try:
             r = subprocess.run([
                 "osascript",
-                "-e", 'tell application "Google Chrome" to activate',
-                "-e", f'tell application "Google Chrome" to open location "{url}"',
+                "-e", 'tell application "Helium" to activate',
+                "-e", f'tell application "Helium" to open location "{url}"',
             ], timeout=5, check=False, capture_output=True)
             if r.returncode == 0:
                 return True

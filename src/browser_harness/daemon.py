@@ -36,6 +36,7 @@ LOG = str(ipc.log_path(NAME))
 PID = str(ipc.pid_path(NAME))
 BUF = 500
 _MAC_PROFILES = (
+    "Library/Application Support/Helium/User Data",
     "Library/Application Support/Google/Chrome",
     "Library/Application Support/Google/Chrome Canary",
     "Library/Application Support/Comet",
@@ -48,6 +49,7 @@ _MAC_PROFILES = (
     "Library/Application Support/BraveSoftware/Brave-Browser",
 )
 _LINUX_PROFILES = (
+    ".config/helium",
     ".config/google-chrome",
     ".config/chromium",
     ".config/chromium-browser",
@@ -60,6 +62,7 @@ _LINUX_PROFILES = (
     ".var/app/com.microsoft.Edge/config/microsoft-edge",
 )
 _WINDOWS_PROFILES = (  # relative to %LOCALAPPDATA%; SxS = Canary channel
+    "Helium/User Data",
     "Google/Chrome/User Data",
     "Google/Chrome SxS/User Data",
     "Google/Chrome Beta/User Data",

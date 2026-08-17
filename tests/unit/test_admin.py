@@ -1,6 +1,8 @@
+import sys
+
 import pytest
 
-from browser_harness import admin
+from browser_harness import admin, daemon
 
 
 class FakeSocket:
@@ -160,6 +162,16 @@ def test_chrome_running_detects_helium_on_linux(monkeypatch):
     assert admin._chrome_running()
 
 
+def test_profile_dirs_include_helium_on_windows(monkeypatch):
+    monkeypatch.setenv("LOCALAPPDATA", "C:/Users/test/AppData/Local")
+
+    assert daemon.profile_dirs("Windows")[0].as_posix().endswith("Helium/User Data")
+
+
+def test_helium_is_the_default_launch_target():
+    assert admin._DEFAULT_LAUNCH == ("Helium", ("helium",), "helium")
+
+
 @pytest.mark.parametrize(
     "path, expected",
     [
@@ -174,6 +186,8 @@ def test_is_snap_browser(path, expected):
 
 
 def test_doctor_probe_preserves_snap_bin_env_symlink(monkeypatch, tmp_path):
+    if sys.platform == "win32":
+        pytest.skip("Symlink creation requires developer mode or elevation on Windows")
     target = tmp_path / "usr" / "bin" / "snap"
     target.parent.mkdir(parents=True)
     target.write_text("#!/bin/sh\n")
@@ -193,6 +207,8 @@ def test_doctor_probe_preserves_snap_bin_env_symlink(monkeypatch, tmp_path):
 
 
 def test_doctor_probe_preserves_snap_bin_path_symlink(monkeypatch, tmp_path):
+    if sys.platform == "win32":
+        pytest.skip("Symlink creation requires developer mode or elevation on Windows")
     target = tmp_path / "usr" / "bin" / "snap"
     target.parent.mkdir(parents=True)
     target.write_text("#!/bin/sh\n")

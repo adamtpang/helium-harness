@@ -1,56 +1,43 @@
-<img src="https://raw.githubusercontent.com/browser-use/media/main/browser-harness/banner-ink.svg" alt="Browser Harness" width="100%" />
+# Helium Harness
 
-# Browser Harness ♞
+An agent-to-browser harness for [Helium](https://helium.computer/), the
+privacy-focused Chromium browser. It uses the Chrome DevTools Protocol (CDP),
+so agents work against your real Helium session without a browser extension.
 
-Connect an LLM directly to your real browser through one editable CDP websocket. The agent writes missing helpers as it works, so the harness improves with every task.
+Helium is Chromium-based, but its profile locations and launch path differ from
+Chrome. This project detects Helium profiles first and opens Helium's built-in
+`chrome://inspect/#remote-debugging` page when CDP access needs approval.
 
-Try browser-harness in [Browser Use Cloud](https://cloud.browser-use.com/v4?utm_campaign=browser-harness-use-in-cloud&utm_source=github) or paste the setup prompt into your coding agent.
+## Install from this checkout
 
-```
-  ● agent: wants to upload a file
-  │
-  ● agent-workspace/agent_helpers.py → helper missing
-  │
-  ● agent writes it                         agent_helpers.py
-  │                                                       + custom helper
-  ✓ file uploaded
-```
-
-**You will never use the browser again.**
-
-## See it work
-
-**Task:** "Open my X profile, find my latest 20 video posts, and download them."
-
-[![Download my latest 20 X videos](docs/download-latest-20-x-videos.gif)](https://browser-use.com/showcase/videos/download-latest-20-x-videos.mp4)
-
-## Setup prompt
-
-Paste into Claude Code or Codex:
-
-```text
-Install or upgrade browser-harness to the latest stable version with uv using Python 3.12, register the skill from `browser-harness skill`, and connect it to my browser. Ask whether I want local browser recordings enabled; default to no and preserve my existing preference on upgrades. Follow https://github.com/browser-use/browser-harness/blob/main/install.md if setup or connection fails.
+```powershell
+python -m pip install -e .
+helium-harness --doctor
 ```
 
-The agent will open `chrome://inspect/#remote-debugging`. On first setup, tick
-the checkbox so the agent can connect to your browser:
+## Connect Helium
 
-<img src="docs/setup-remote-debugging.png" alt="Remote debugging setup" width="520" style="border-radius: 12px;" />
+1. Open Helium.
+2. Run `helium-harness` with a short Python task.
+3. When Helium opens `chrome://inspect/#remote-debugging`, enable remote
+   debugging and accept the browser prompt.
 
-## How it works
+```powershell
+@'
+ensure_real_tab()
+print(page_info())
+'@ | helium-harness
+```
 
-- [`install.md`](install.md) connects the agent to your browser.
-- [`SKILL.md`](SKILL.md) teaches it the browser workflow.
-- [`src/browser_harness/`](src/browser_harness/) stays protected while the agent writes reusable helpers in its local workspace.
+For a non-standard executable location, set `HH_HELIUM_PATH` (or
+`HELIUM_PATH`) to the full executable path before running the command.
 
-## Scale with Browser Use Cloud
+## Development
 
-Use your local browser for logged-in, personal work. When you want many browsers in parallel—with live previews, proxies, stealth, CAPTCHA solving, and more—scale with [Browser Use Cloud](https://cloud.browser-use.com/new-api-key).
+```powershell
+python -m pytest
+```
 
-## Contributing
-
-Bug fixes, documentation improvements, and agent-generated domain skills are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
----
-
-[The Bitter Lesson of Agent Harnesses](https://browser-use.com/posts/bitter-lesson-agent-harnesses) · [Web Agents That Actually Learn](https://browser-use.com/posts/web-agents-that-actually-learn)
+This project began as a focused MIT-licensed derivative of
+[browser-use/browser-harness](https://github.com/browser-use/browser-harness).
+The original copyright and license are retained in [LICENSE](LICENSE).
