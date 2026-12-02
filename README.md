@@ -38,6 +38,28 @@ For a non-standard executable location, set `HH_HELIUM_PATH` (or
 python -m pytest
 ```
 
+## SHP x Sensor Bio hackathon
+
+This checkout is the Team 19 harness for the
+[SHP x Sensor Bio wearable data hackathon](https://luma.com/zz4ra24k).
+The notes and client below are a scaffold. The product is not built yet.
+
+- [Event context](docs/hackathon/event.md)
+- [API and SDK reference](docs/hackathon/api-sdk.md)
+- [Ideas to tinker with](docs/hackathon/ideas.md)
+
+```powershell
+python -m pytest tests/unit/test_sensorbio.py
+```
+
+The fixture under `hackathon/fixtures/` is synthetic. It is not a recording
+from a person or from a Sensor Bio band. Live API calls read
+`SENSORBIO_API_KEY` from `.env` (see `.env.example`) and need HTTP/2:
+
+```powershell
+python -m pip install "httpx[http2]"
+```
+
 This project began as a focused MIT-licensed derivative of
 [browser-use/browser-harness](https://github.com/browser-use/browser-harness).
 The original copyright and license are retained in [LICENSE](LICENSE).
